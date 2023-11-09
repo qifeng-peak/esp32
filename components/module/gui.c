@@ -1,12 +1,12 @@
-/***
+/*
  * @Author: unicorn-get-happy unicorn_boy@163.com
- * @Date: 2023-11-05 10:52:24
- * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-05 14:18:26
- * @FilePath: \esp32\components\module\gui.cpp
+ * @Date: 2023-11-05 22:09:36
+ * @LastEditors: songqifeng songqifeng@gurobot.com
+ * @LastEditTime: 2023-11-08 23:35:50
+ * @FilePath: \esp32\components\module\gui.c
  * @Description: lvgl-module
- * @
- * @Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
+ *
+ * Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
  */
 
 #include "gui.h"
@@ -18,7 +18,7 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
-/* Littlevgl specific */
+ /* Littlevgl specific */
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE
 #include "lvgl.h"
 #else
@@ -27,16 +27,17 @@
 
 #include "lvgl_helpers.h"
 
-ModuleGui gui;
 static const char *TAG = "gui";
 static SemaphoreHandle_t xGuiSemaphore;
 
-static void moduleGuiTickTask(void *arg) {
+static void _module_gui_tick_task(void *arg)
+{
     (void)arg;
     lv_tick_inc(LV_TICK_PERIOD_MS);
 }
 
-static void moduleGuiTask(void *pvParameter) {
+static void _module_gui_task(void *pvParameter)
+{
     (void)pvParameter;
     xGuiSemaphore = xSemaphoreCreateMutex();
 
@@ -60,13 +61,13 @@ static void moduleGuiTask(void *pvParameter) {
     lv_disp_drv_register(&disp_drv);
 
     /* Create and start a periodic timer interrupt to call lv_tick_inc */
-    esp_timer_create_args_t periodic_timer_args = {};
-    periodic_timer_args.name = (const char *)"gui";
-    periodic_timer_args.callback = &moduleGuiTickTask;
+    esp_timer_create_args_t periodic_timer_args = {
+        .name = (const char *)"gui",
+        .callback = &_module_gui_tick_task
+    };
     esp_timer_handle_t periodic_timer;
     ESP_ERROR_CHECK(esp_timer_create(&periodic_timer_args, &periodic_timer));
-    ESP_ERROR_CHECK(
-        esp_timer_start_periodic(periodic_timer, LV_TICK_PERIOD_MS * 1000));
+    ESP_ERROR_CHECK(esp_timer_start_periodic(periodic_timer, LV_TICK_PERIOD_MS * 1000));
 
     /* Create the demo application */
     lv_obj_t *label = lv_label_create(lv_scr_act());
@@ -78,7 +79,7 @@ static void moduleGuiTask(void *pvParameter) {
     lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
 
     while (1) {
-        /* Delay 1 tick (assumes FreeRTOS tick is 10ms */
+        /* Delay 1 tick assumes FreeRTOS tick is 10ms */
         vTaskDelay(pdMS_TO_TICKS(10));
 
         /* Try to take the semaphore, call lvgl related function on success */
@@ -91,10 +92,17 @@ static void moduleGuiTask(void *pvParameter) {
     vTaskDelete(NULL);
 }
 
-ModuleGui::ModuleGui() {}
+static void _module_gui_init(void)
+{
+    ESP_LOGW(TAG, "gui init...");
+    xTaskCreate(_module_gui_task, "_module_gui_task", GUI_THREAD_STACK, NULL, GUI_THREAD_PRIORITY, NULL);
+}
 
-void ModuleGui::init() {
-    ESP_LOGI(TAG, "gui init...");
-    xTaskCreate(moduleGuiTask, "moduleGuiTask", GUI_THREAD_STACK, NULL,
-                GUI_THREAD_PRIORITY, NULL);
+static module_gui_t module_gui = {
+    .init = _module_gui_init
+};
+
+module_gui_t *module_gui_handle(void)
+{
+    return &module_gui;
 }

@@ -16,15 +16,12 @@
 #define GUI_THREAD_PRIORITY (5)
 #define LV_TICK_PERIOD_MS 1
 
-class ModuleGui {
-  private:
-  public:
-    ModuleGui();
-    ~ModuleGui(){};
+typedef void (*gui_init_t)(void);
 
-    void init();
-};
+typedef struct {
+    gui_init_t init;
+} module_gui_t;
 
-extern ModuleGui gui;
+module_gui_t *module_gui_handle(void);
 
 #endif /* __MODULE_GUI_H__ */
