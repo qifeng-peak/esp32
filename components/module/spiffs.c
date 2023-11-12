@@ -2,14 +2,12 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-09 17:06:56
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-09 20:20:04
+ * @LastEditTime: 2023-11-12 14:47:00
  * @FilePath: \esp32\components\module\spiffs.c
  * @Description: spiffs module
  *
  * Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
  */
-
-#include "spiffs.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -19,11 +17,13 @@
 #include "esp_log.h"
 #include "esp_spiffs.h"
 
+#include "spiffs.h"
+
 static const char *TAG = "spiffs";
 
 static esp_vfs_spiffs_conf_t *_spiffs_config = NULL;
 
-int _module_spiffs_init(void)
+static int _module_spiffs_init(void)
 {
     ESP_LOGW(TAG, "Initializing SPIFFS");
 
@@ -36,10 +36,8 @@ int _module_spiffs_init(void)
     _spiffs_config->base_path = SPIFFS_PATH;
     _spiffs_config->partition_label = NULL;
     _spiffs_config->max_files = 5;
-    _spiffs_config->format_if_mount_failed = true;
+    _spiffs_config->format_if_mount_failed = false;
 
-    // Use settings defined above to initialize and mount SPIFFS filesystem.
-    // Note: esp_vfs_spiffs_register is an all-in-one convenience function.
     esp_err_t ret = esp_vfs_spiffs_register(_spiffs_config);
 
     if (ret != ESP_OK) {
@@ -50,40 +48,15 @@ int _module_spiffs_init(void)
         } else {
             ESP_LOGE(TAG, "Failed to initialize SPIFFS (%s)", esp_err_to_name(ret));
         }
-        return ret;
+        return -1;
     }
-
-#ifdef CONFIG_EXAMPLE_SPIFFS_CHECK_ON_START
-    ESP_LOGI(TAG, "Performing SPIFFS_check().");
-    ret = esp_spiffs_check(_spiffs_config->partition_label);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "SPIFFS_check() failed (%s)", esp_err_to_name(ret));
-        return;
-    } else {
-        ESP_LOGI(TAG, "SPIFFS_check() successful");
-    }
-#endif
 
     size_t total = 0, used = 0;
-    ret = esp_spiffs_info(_spiffs_config->partition_label, &total, &used);
+    ret = esp_spiffs_info(NULL, &total, &used);
     if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to get SPIFFS partition information (%s). Formatting...", esp_err_to_name(ret));
-        esp_spiffs_format(_spiffs_config->partition_label);
-        return ret;
+        ESP_LOGE(TAG, "Failed to get SPIFFS partition information (%s)", esp_err_to_name(ret));
     } else {
         ESP_LOGI(TAG, "Partition size: total: %d, used: %d", total, used);
-    }
-
-    // Check consistency of reported partiton size info.
-    if (used > total) {
-        ESP_LOGW(TAG, "Number of used bytes cannot be larger than total. Performing SPIFFS_check().");
-        ret = esp_spiffs_check(_spiffs_config->partition_label);
-        if (ret != ESP_OK) {
-            ESP_LOGE(TAG, "SPIFFS_check() failed (%s)", esp_err_to_name(ret));
-            return ret;
-        } else {
-            ESP_LOGI(TAG, "SPIFFS_check() successful");
-        }
     }
 
     return 0;

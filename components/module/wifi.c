@@ -1,15 +1,13 @@
 /*
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-07 21:12:53
- * @LastEditors: songqifeng songqifeng@gurobot.com
- * @LastEditTime: 2023-11-08 23:57:43
+ * @LastEditors: unicorn-get-happy unicorn_boy@163.com
+ * @LastEditTime: 2023-11-12 15:23:34
  * @FilePath: \esp32\components\module\wifi.c
  * @Description: wifi-module
  *
  * Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
  */
-
-#include "wifi.h"
 
 #include <string.h>
 #include "esp_log.h"
@@ -21,10 +19,7 @@
 #include "lwip/sys.h"
 #include "nvs_flash.h"
 
-/* Set the SSID and Password via project configuration, or can set directly here
- */
-#define DEFAULT_SSID "guli"
-#define DEFAULT_PWD "123456789"
+#include "wifi.h"
 
 #if CONFIG_EXAMPLE_WIFI_ALL_CHANNEL_SCAN
 #define DEFAULT_SCAN_METHOD WIFI_ALL_CHANNEL_SCAN
@@ -60,10 +55,9 @@
 #define DEFAULT_AUTHMODE WIFI_AUTH_OPEN
 #endif /*CONFIG_EXAMPLE_FAST_SCAN_THRESHOLD*/
 
-static const char *TAG = "wifi station";
-static int32_t _wifi_state = false;
+static const char *TAG = "wifi";
 
-static uint8_t _module_wifi_init(module_wifi_config_t *config)
+static uint8_t _module_wifi_init(void)
 {
     ESP_LOGW(TAG, "wifi init...");
 
@@ -80,11 +74,6 @@ static uint8_t _module_wifi_init(module_wifi_config_t *config)
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
 
-    ESP_ERROR_CHECK(esp_event_handler_instance_register(WIFI_EVENT, ESP_EVENT_ANY_ID,
-                    config->event_handler, config->event_handler_arg, NULL));
-    ESP_ERROR_CHECK(esp_event_handler_instance_register(IP_EVENT, IP_EVENT_STA_GOT_IP,
-                    config->event_handler, config->event_handler_arg, NULL));
-
     // Initialize default station as network interface instance (esp-netif)
     esp_netif_t *sta_netif = esp_netif_create_default_wifi_sta();
     assert(sta_netif);
@@ -92,37 +81,35 @@ static uint8_t _module_wifi_init(module_wifi_config_t *config)
     return 0;
 }
 
-static uint8_t _module_connect_wifi(void)
+static uint8_t _module_wifi_connect(wifi_config_t *config)
 {
     ESP_LOGW(TAG, "wifi is start connect...");
 
-    wifi_config_t wifi_config = {
-        .sta = {
-            .ssid = DEFAULT_SSID,
-            .password = DEFAULT_PWD,
-            .scan_method = DEFAULT_SCAN_METHOD,
-            .sort_method = DEFAULT_SORT_METHOD,
-            .threshold.rssi = DEFAULT_RSSI,
-            .threshold.authmode = DEFAULT_AUTHMODE
-    }
-    };
+    config->sta.scan_method = DEFAULT_SCAN_METHOD;
+    config->sta.sort_method = DEFAULT_SORT_METHOD;
+    config->sta.threshold.rssi = DEFAULT_RSSI;
+    config->sta.threshold.authmode = DEFAULT_AUTHMODE;
 
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, config));
     ESP_ERROR_CHECK(esp_wifi_start());
 
     return 0;
 }
 
-int32_t _module_wifi_state(void)
+static void _module_wifi_listen(esp_event_base_t event_base,
+                                int32_t event_id,
+                                esp_event_handler_t event_handler,
+                                void *event_handler_arg,
+                                esp_event_handler_instance_t *context)
 {
-    return _wifi_state;
+    ESP_ERROR_CHECK(esp_event_handler_instance_register(event_base, event_id, event_handler, event_handler_arg, context));
 }
 
 static module_wifi_t module_wifi = {
     .init = _module_wifi_init,
-    .connect = _module_connect_wifi,
-    .state = _module_wifi_state
+    .connect = _module_wifi_connect,
+    .on = _module_wifi_listen
 };
 
 module_wifi_t *module_wifi_handle(void)

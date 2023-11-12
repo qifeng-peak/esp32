@@ -14,6 +14,10 @@
 
 #include "esp_http_client.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef const char *(*http_post_t)(esp_http_client_config_t *config);
 typedef const char *(*http_get_t)(esp_http_client_config_t *config);
 
@@ -23,5 +27,9 @@ typedef struct {
 } module_http_t;
 
 module_http_t *module_http_handle(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* __MODULE_HTTP_H__ */

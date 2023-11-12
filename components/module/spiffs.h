@@ -1,3 +1,10 @@
+/**
+ * @Author: songqifeng songqifeng@gurobot.com
+ * @Date: 2023-11-09 17:07:02
+ * @LastEditors: songqifeng songqifeng@gurobot.com
+ * @LastEditTime: 2023-11-10 09:48:37
+ * @Description:
+ */
 /***
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-09 17:07:02
@@ -12,6 +19,10 @@
 #ifndef __MODULE_SPIFFS_H__
 #define __MODULE_SPIFFS_H__
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define SPIFFS_PATH "/spiffs"
 
 typedef int (*spiffs_init_t)(void);
@@ -25,5 +36,9 @@ typedef struct {
 } module_spiffs_t;
 
 module_spiffs_t *module_spiffs_handle(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* __MODULE_SPIFFS_H__ */

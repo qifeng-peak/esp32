@@ -12,7 +12,11 @@
 #ifndef __MODULE_GUI_H__
 #define __MODULE_GUI_H__
 
-#define GUI_THREAD_STACK (1024 * 8)
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define GUI_THREAD_STACK (1024 * 50)
 #define GUI_THREAD_PRIORITY (5)
 #define LV_TICK_PERIOD_MS 1
 
@@ -23,5 +27,9 @@ typedef struct {
 } module_gui_t;
 
 module_gui_t *module_gui_handle(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* __MODULE_GUI_H__ */

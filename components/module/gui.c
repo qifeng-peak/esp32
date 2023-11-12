@@ -1,24 +1,19 @@
 /*
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-05 22:09:36
- * @LastEditors: songqifeng songqifeng@gurobot.com
- * @LastEditTime: 2023-11-08 23:35:50
+ * @LastEditors: unicorn-get-happy unicorn_boy@163.com
+ * @LastEditTime: 2023-11-11 17:52:04
  * @FilePath: \esp32\components\module\gui.c
  * @Description: lvgl-module
  *
  * Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
  */
 
-#include "gui.h"
-
-#include "esp_log.h"
-#include "esp_system.h"
-#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "esp_log.h"
 
- /* Littlevgl specific */
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE
 #include "lvgl.h"
 #else
@@ -27,8 +22,11 @@
 
 #include "lvgl_helpers.h"
 
+#include "app.h"
+#include "gui.h"
+
 static const char *TAG = "gui";
-static SemaphoreHandle_t xGuiSemaphore;
+static SemaphoreHandle_t _xGuiSemaphore;
 
 static void _module_gui_tick_task(void *arg)
 {
@@ -39,7 +37,7 @@ static void _module_gui_tick_task(void *arg)
 static void _module_gui_task(void *pvParameter)
 {
     (void)pvParameter;
-    xGuiSemaphore = xSemaphoreCreateMutex();
+    _xGuiSemaphore = xSemaphoreCreateMutex();
 
     lv_init();
 
@@ -69,23 +67,18 @@ static void _module_gui_task(void *pvParameter)
     ESP_ERROR_CHECK(esp_timer_create(&periodic_timer_args, &periodic_timer));
     ESP_ERROR_CHECK(esp_timer_start_periodic(periodic_timer, LV_TICK_PERIOD_MS * 1000));
 
-    /* Create the demo application */
-    lv_obj_t *label = lv_label_create(lv_scr_act());
-    lv_label_set_long_mode(label, LV_LABEL_LONG_WRAP);
-    lv_label_set_recolor(label, true);
-    lv_label_set_text(label, "#0000ff Re-color# #ff00ff words# #ff0000 of a#");
-    lv_obj_set_width(label, 150);
-    lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
+    /* Create the app application */
+    module_app_t *app = module_app_handle();
+    app->init();
 
     while (1) {
         /* Delay 1 tick assumes FreeRTOS tick is 10ms */
         vTaskDelay(pdMS_TO_TICKS(10));
 
         /* Try to take the semaphore, call lvgl related function on success */
-        if (pdTRUE == xSemaphoreTake(xGuiSemaphore, portMAX_DELAY)) {
+        if (pdTRUE == xSemaphoreTake(_xGuiSemaphore, portMAX_DELAY)) {
             lv_task_handler();
-            xSemaphoreGive(xGuiSemaphore);
+            xSemaphoreGive(_xGuiSemaphore);
         }
     }
 

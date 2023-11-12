@@ -15,22 +15,27 @@
 #include "esp_event.h"
 #include "esp_wifi.h"
 
-typedef struct {
-    wifi_config_t *wifi_config;
-    esp_event_handler_t event_handler;
-    void *event_handler_arg;
-} module_wifi_config_t;
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-typedef uint8_t(*wifi_init_t)(module_wifi_config_t *config);
-typedef int32_t(*wifi_state_t)(void);
-typedef uint8_t(*wifi_connect_t)(void);
-
+typedef uint8_t(*wifi_init_t)(void);
+typedef uint8_t(*wifi_connect_t)(wifi_config_t *config);
+typedef void(*wifi_listen_t)(esp_event_base_t event_base,
+                                int32_t event_id,
+                                esp_event_handler_t event_handler,
+                                void *event_handler_arg,
+                                esp_event_handler_instance_t *context);
 typedef struct {
     wifi_init_t init;
-    wifi_state_t state;
     wifi_connect_t connect;
+    wifi_listen_t on;
 } module_wifi_t;
 
 module_wifi_t *module_wifi_handle(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* __MODULE_WIFI_H__ */
