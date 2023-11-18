@@ -22,6 +22,8 @@ extern "C" {
 #include "lvgl/lvgl.h"
 #endif
 
+#define LV_USER_OWNER_FONTS 0
+
 typedef enum {
     MAIN_FONT,
     TIME_FONT

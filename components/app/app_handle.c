@@ -2,15 +2,27 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-12 14:31:50
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-12 16:57:43
+ * @LastEditTime: 2023-11-18 15:23:00
  * @FilePath: \esp32\components\app\app_handle.c
  * @Description:
  *
  * Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
  */
+ /*
+  * @Author: unicorn-get-happy unicorn_boy@163.com
+  * @Date: 2023-11-12 14:31:50
+  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
+  * @LastEditTime: 2023-11-18 11:18:40
+  * @FilePath: \esp32\components\app\app_handle.c
+  * @Description: APP
+  *
+  * Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
+  */
 
 #include <stdio.h>
 #include <string.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "esp_log.h"
 #include "cJSON.h"
 
@@ -19,6 +31,7 @@
 #include "app_handle.h"
 
 static const char *TAG = "app handle";
+static TaskHandle_t _app_task_handle = NULL;
 static module_t *_module = NULL;
 
 static void _gui_updata_time(void *arg)
@@ -51,7 +64,7 @@ static void _time_sync_notification_cb(struct timeval *tv)
     time_t now;
     char strftime_buf[64];
     struct tm timeinfo;
-    const char *weekdays[] = { "星期天", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六" };
+    const char *weekdays[ ] = { "星期天", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六" };
 
     time(&now);
     // 将时区设置为中国标准时间
@@ -73,15 +86,6 @@ static void _time_sync_notification_cb(struct timeval *tv)
     esp_timer_handle_t periodic_timer;
     ESP_ERROR_CHECK(esp_timer_create(&periodic_timer_args, &periodic_timer));
     ESP_ERROR_CHECK(esp_timer_start_periodic(periodic_timer, 1000 * 1000));
-}
-
-static void _show_system_info()
-{
-    printf("\n\n-------------------------------- Get Systrm Info------------------------------------------\n");
-    printf("     SDK version:%s\n", esp_get_idf_version());
-    printf("     esp_get_free_heap_size : %d  \n", esp_get_free_heap_size());
-    printf("     esp_get_minimum_free_heap_size : %d  \n", esp_get_minimum_free_heap_size());
-    printf("--------------------------------------------------------------------------\n\n");
 }
 
 static esp_err_t _http_event_handler(esp_http_client_event_t *evt)
@@ -217,8 +221,6 @@ exit:
     cJSON_Delete(root_json);
     free(get_weather_json);
     free(city_encode_str);
-
-    _show_system_info();
     return;
 }
 
@@ -232,17 +234,14 @@ static void _wifiEventHandler(void *arg, esp_event_base_t event_base, int32_t ev
         ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
         ESP_LOGI(TAG, "got ip:" IPSTR, IP2STR(&event->ip_info.ip));
 
-        module_sntp_config_t config = {
-            .callback = _time_sync_notification_cb
-        };
-        _module->sntp.init(&config);
-        _get_wether_info();
+        xTaskNotify(arg, 5, eSetValueWithOverwrite);
     }
 }
 
-void app_handle_init(void)
+static void _module_app_task(void *pvParameter)
 {
-    ESP_LOGW(TAG, "app handle init.");
+    (void)pvParameter;
+
     _module = module_get_handle();
     _module->wifi.init();
 
@@ -251,7 +250,26 @@ void app_handle_init(void)
         .sta.password = DEFAULT_PWD
     };
 
-    _module->wifi.on(WIFI_EVENT, ESP_EVENT_ANY_ID, _wifiEventHandler, NULL, NULL);
-    _module->wifi.on(IP_EVENT, IP_EVENT_STA_GOT_IP, _wifiEventHandler, NULL, NULL);
+    _module->wifi.on(WIFI_EVENT, ESP_EVENT_ANY_ID, _wifiEventHandler, (void *)_app_task_handle, NULL);
+    _module->wifi.on(IP_EVENT, IP_EVENT_STA_GOT_IP, _wifiEventHandler, (void *)_app_task_handle, NULL);
     _module->wifi.connect(&config);
+
+    ESP_LOGW(TAG, "wait task notify...");
+    uint32_t ulNotifiedValue;
+    xTaskNotifyWait(0, 0xffffffff, &ulNotifiedValue, portMAX_DELAY);
+
+    ESP_LOGW(TAG, "recv task notify... %d", ulNotifiedValue);
+    module_sntp_config_t sntp_config = {
+        .callback = _time_sync_notification_cb
+    };
+    _module->sntp.init(&sntp_config);
+    _get_wether_info();
+
+    vTaskDelete(_app_task_handle);
+}
+
+void app_handle_init(void)
+{
+    ESP_LOGW(TAG, "app handle init.");
+    xTaskCreatePinnedToCore(_module_app_task, TAG, APP_THREAD_STACK, NULL, APP_THREAD_PRIORITY, &_app_task_handle, 1);
 }

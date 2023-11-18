@@ -2,7 +2,7 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-09 21:20:38
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-12 16:13:48
+ * @LastEditTime: 2023-11-17 23:27:49
  * @FilePath: \esp32\components\app\app.c
  * @Description: app-lvgl
  *
@@ -157,15 +157,13 @@ static int _app_init(void)
     lv_obj_add_style(_app_lv_cont.center_center_cont, &cont_style, 0);
 
     // 中间下部分容器 - 中间 - 太空人
-    LV_IMG_DECLARE(astronaut_img);
     _app_lv_cont.center_img = lv_img_create(_app_lv_cont.center_center_cont);
-    lv_img_set_src(_app_lv_cont.center_img, &astronaut_img);
+    lv_img_set_src(_app_lv_cont.center_img, "F:/astronaut.png");
     lv_obj_set_align(_app_lv_cont.center_img, LV_ALIGN_CENTER);
 
     // 中间下部分容器 - 右边 - 湿度
-    LV_IMG_DECLARE(humidity_img);
     _app_lv_cont.center_right_img = lv_img_create(_app_lv_cont.center_flex_cont);
-    lv_img_set_src(_app_lv_cont.center_right_img, &humidity_img);
+    lv_img_set_src(_app_lv_cont.center_right_img, "F:/humidity.png");
     lv_obj_align(_app_lv_cont.center_right_img, LV_ALIGN_CENTER, 0, 0);
 
     // 中间下部分容器 - 右边 - 湿度值
@@ -213,9 +211,8 @@ static int _app_init(void)
     lv_obj_set_style_border_side(_app_lv_cont.bottom_right_cont, LV_BORDER_SIDE_TOP, 0);
 
     // 中间下部分容器 - 右边 - 湿度
-    LV_IMG_DECLARE(temperature_img);
     _app_lv_cont.bottom_right_img = lv_img_create(_app_lv_cont.bottom_right_cont);
-    lv_img_set_src(_app_lv_cont.bottom_right_img, &temperature_img);
+    lv_img_set_src(_app_lv_cont.bottom_right_img, "F:/temperature.png");
     lv_obj_align(_app_lv_cont.bottom_right_img, LV_ALIGN_CENTER, 0, 0);
 
     // 底部容器 - 右边 - 温度
