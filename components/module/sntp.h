@@ -20,7 +20,7 @@ extern "C" {
 #include <sys/time.h>
 #include "esp_sntp.h"
 
-#define SNTP_THREAD_STACK (1024 * 2)
+#define SNTP_THREAD_STACK (1024 * 5)
 #define SNTP_THREAD_PRIORITY (6)
 
 typedef struct {

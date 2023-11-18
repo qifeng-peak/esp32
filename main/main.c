@@ -2,9 +2,9 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-05 09:47:25
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-12 17:08:37
+ * @LastEditTime: 2023-11-18 11:05:28
  * @FilePath: \esp32\main\main.c
- * @Description: main 函数;
+ * @Description: main 函数
  *
  * Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
  */
@@ -19,4 +19,5 @@ void app_main(void)
     // module->spiffs.test();
 
     module->gui.init();
+    module->command.init();
 }

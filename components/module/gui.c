@@ -2,7 +2,7 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-05 22:09:36
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-11 17:52:04
+ * @LastEditTime: 2023-11-18 13:35:34
  * @FilePath: \esp32\components\module\gui.c
  * @Description: lvgl-module
  *
@@ -10,7 +10,6 @@
  */
 
 #include "freertos/FreeRTOS.h"
-#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "esp_log.h"
 
@@ -25,8 +24,7 @@
 #include "app.h"
 #include "gui.h"
 
-static const char *TAG = "gui";
-static SemaphoreHandle_t _xGuiSemaphore;
+static const char *TAG = "module gui";
 
 static void _module_gui_tick_task(void *arg)
 {
@@ -37,7 +35,6 @@ static void _module_gui_tick_task(void *arg)
 static void _module_gui_task(void *pvParameter)
 {
     (void)pvParameter;
-    _xGuiSemaphore = xSemaphoreCreateMutex();
 
     lv_init();
 
@@ -60,7 +57,7 @@ static void _module_gui_task(void *pvParameter)
 
     /* Create and start a periodic timer interrupt to call lv_tick_inc */
     esp_timer_create_args_t periodic_timer_args = {
-        .name = (const char *)"gui",
+        .name = TAG,
         .callback = &_module_gui_tick_task
     };
     esp_timer_handle_t periodic_timer;
@@ -72,14 +69,10 @@ static void _module_gui_task(void *pvParameter)
     app->init();
 
     while (1) {
+        lv_task_handler();
+
         /* Delay 1 tick assumes FreeRTOS tick is 10ms */
         vTaskDelay(pdMS_TO_TICKS(10));
-
-        /* Try to take the semaphore, call lvgl related function on success */
-        if (pdTRUE == xSemaphoreTake(_xGuiSemaphore, portMAX_DELAY)) {
-            lv_task_handler();
-            xSemaphoreGive(_xGuiSemaphore);
-        }
     }
 
     vTaskDelete(NULL);
@@ -88,7 +81,7 @@ static void _module_gui_task(void *pvParameter)
 static void _module_gui_init(void)
 {
     ESP_LOGW(TAG, "gui init...");
-    xTaskCreate(_module_gui_task, "_module_gui_task", GUI_THREAD_STACK, NULL, GUI_THREAD_PRIORITY, NULL);
+    xTaskCreatePinnedToCore(_module_gui_task, TAG, GUI_THREAD_STACK, NULL, GUI_THREAD_PRIORITY, NULL, 1);
 }
 
 static module_gui_t module_gui = {

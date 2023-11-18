@@ -2,7 +2,7 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-12 10:05:56
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-12 12:20:39
+ * @LastEditTime: 2023-11-18 12:46:43
  * @FilePath: \esp32\components\module\sntp.c
  * @Description: module sntp
  *
@@ -16,7 +16,7 @@
 
 #include "sntp.h"
 
-static const char *TAG = "sntp";
+static const char *TAG = "module sntp";
 
 static void _module_sntp_init(sntp_sync_time_cb_t callback)
 {
@@ -91,9 +91,9 @@ static void _module_sntp_task(void *pvParameter)
         while (sntp_get_sync_status() == SNTP_SYNC_STATUS_IN_PROGRESS) {
             adjtime(NULL, &outdelta);
             ESP_LOGI(TAG, "Waiting for adjusting time ... outdelta = %li sec: %li ms: %li us",
-                     (long)outdelta.tv_sec,
-                     outdelta.tv_usec / 1000,
-                     outdelta.tv_usec % 1000);
+                (long)outdelta.tv_sec,
+                outdelta.tv_usec / 1000,
+                outdelta.tv_usec % 1000);
             vTaskDelay(2000 / portTICK_PERIOD_MS);
         }
     }
@@ -104,7 +104,7 @@ static void _module_sntp_task(void *pvParameter)
 static void _sntp_init(module_sntp_config_t *config)
 {
     ESP_LOGI(TAG, "sntp init create task.");
-    xTaskCreate(_module_sntp_task, "_module_sntp_task", SNTP_THREAD_STACK, (void *)config, SNTP_THREAD_PRIORITY, NULL);
+    xTaskCreate(_module_sntp_task, TAG, SNTP_THREAD_STACK, (void *)config, SNTP_THREAD_PRIORITY, NULL);
 }
 
 static module_sntp_t _sntp = {

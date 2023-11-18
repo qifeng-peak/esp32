@@ -27,6 +27,7 @@ int module_init(void)
     memcpy(&s_module_handle.app, module_app_handle(), sizeof(module_app_t));
     memcpy(&s_module_handle.font, module_font_handle(), sizeof(module_font_t));
     memcpy(&s_module_handle.sntp, module_sntp_handle(), sizeof(module_sntp_t));
+    memcpy(&s_module_handle.command, module_command_handle(), sizeof(module_command_t));
 
     return 0;
 }

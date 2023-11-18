@@ -23,7 +23,7 @@
 extern "C" {
 #endif
 
-#define SPIFFS_PATH "/spiffs"
+#define SPIFFS_PATH "/spiffs_image"
 
 typedef int (*spiffs_init_t)(void);
 typedef int (*spiffs_deinit_t)(void);

@@ -10,4 +10,5 @@ idf_component_register(SRCS	${SOURCES}
                              esp_http_server
                              esp_http_client
                              spiffs
+                             command_line
                              app)

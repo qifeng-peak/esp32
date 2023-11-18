@@ -2,7 +2,7 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-09 17:06:56
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-12 14:47:00
+ * @LastEditTime: 2023-11-17 22:30:29
  * @FilePath: \esp32\components\module\spiffs.c
  * @Description: spiffs module
  *
@@ -19,26 +19,20 @@
 
 #include "spiffs.h"
 
-static const char *TAG = "spiffs";
-
-static esp_vfs_spiffs_conf_t *_spiffs_config = NULL;
+static const char *TAG = "module spiffs";
 
 static int _module_spiffs_init(void)
 {
     ESP_LOGW(TAG, "Initializing SPIFFS");
 
-    _spiffs_config = (esp_vfs_spiffs_conf_t *)malloc(sizeof(esp_vfs_spiffs_conf_t));
-    if (_spiffs_config == NULL) {
-        ESP_LOGE(TAG, "malloc fail.");
-        return -1;
-    }
+    esp_vfs_spiffs_conf_t spiffs_config = {
+        .base_path = SPIFFS_PATH,
+        .partition_label = NULL,
+        .max_files = 5,
+        .format_if_mount_failed = false
+    };
 
-    _spiffs_config->base_path = SPIFFS_PATH;
-    _spiffs_config->partition_label = NULL;
-    _spiffs_config->max_files = 5;
-    _spiffs_config->format_if_mount_failed = false;
-
-    esp_err_t ret = esp_vfs_spiffs_register(_spiffs_config);
+    esp_err_t ret = esp_vfs_spiffs_register(&spiffs_config);
 
     if (ret != ESP_OK) {
         if (ret == ESP_FAIL) {
@@ -64,24 +58,15 @@ static int _module_spiffs_init(void)
 
 int _module_spiffs_deinit(void)
 {
-    int ret = -1;
-    if (_spiffs_config != NULL) {
-        esp_vfs_spiffs_unregister(_spiffs_config->partition_label);
-        ESP_LOGE(TAG, "SPIFFS unmounted succ.");
-        ret = 0;
-    } else {
-        ESP_LOGE(TAG, "SPIFFS unmounted fail.");
-    }
-
-    return ret;
+    esp_vfs_spiffs_unregister(NULL);
+    return 0;
 }
 
 void _module_spiffs_test(void)
 {
-    // Use POSIX and C standard library functions to work with files.
-    // First create a file.
     ESP_LOGI(TAG, "Opening file");
-    FILE *f = fopen("/spiffs/hello.txt", "w");
+
+    FILE *f = fopen(SPIFFS_PATH"/hello.txt", "w");
     if (f == NULL) {
         ESP_LOGE(TAG, "Failed to open file for writing");
         return;
@@ -92,25 +77,26 @@ void _module_spiffs_test(void)
 
     // Check if destination file exists before renaming
     struct stat st;
-    if (stat("/spiffs/foo.txt", &st) == 0) {
+    if (stat(SPIFFS_PATH"/foo.txt", &st) == 0) {
         // Delete it if it exists
-        unlink("/spiffs/foo.txt");
+        unlink(SPIFFS_PATH"/foo.txt");
     }
 
     // Rename original file
     ESP_LOGI(TAG, "Renaming file");
-    if (rename("/spiffs/hello.txt", "/spiffs/foo.txt") != 0) {
+    if (rename(SPIFFS_PATH"/hello.txt", SPIFFS_PATH"/foo.txt") != 0) {
         ESP_LOGE(TAG, "Rename failed");
         return;
     }
 
     // Open renamed file for reading
     ESP_LOGI(TAG, "Reading file");
-    f = fopen("/spiffs/foo.txt", "r");
+    f = fopen(SPIFFS_PATH"/foo.txt", "r");
     if (f == NULL) {
         ESP_LOGE(TAG, "Failed to open file for reading");
         return;
     }
+
     char line[64];
     fgets(line, sizeof(line), f);
     fclose(f);

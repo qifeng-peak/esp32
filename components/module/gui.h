@@ -16,8 +16,8 @@
 extern "C" {
 #endif
 
-#define GUI_THREAD_STACK (1024 * 50)
-#define GUI_THREAD_PRIORITY (5)
+#define GUI_THREAD_STACK (1024 * 5)
+#define GUI_THREAD_PRIORITY (tskIDLE_PRIORITY + 5)
 #define LV_TICK_PERIOD_MS 1
 
 typedef void (*gui_init_t)(void);

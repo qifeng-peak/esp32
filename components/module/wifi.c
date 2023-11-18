@@ -2,7 +2,7 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-07 21:12:53
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-12 15:23:34
+ * @LastEditTime: 2023-11-18 15:29:33
  * @FilePath: \esp32\components\module\wifi.c
  * @Description: wifi-module
  *
@@ -55,7 +55,7 @@
 #define DEFAULT_AUTHMODE WIFI_AUTH_OPEN
 #endif /*CONFIG_EXAMPLE_FAST_SCAN_THRESHOLD*/
 
-static const char *TAG = "wifi";
+static const char *TAG = "module wifi";
 
 static uint8_t _module_wifi_init(void)
 {
@@ -98,10 +98,10 @@ static uint8_t _module_wifi_connect(wifi_config_t *config)
 }
 
 static void _module_wifi_listen(esp_event_base_t event_base,
-                                int32_t event_id,
-                                esp_event_handler_t event_handler,
-                                void *event_handler_arg,
-                                esp_event_handler_instance_t *context)
+    int32_t event_id,
+    esp_event_handler_t event_handler,
+    void *event_handler_arg,
+    esp_event_handler_instance_t *context)
 {
     ESP_ERROR_CHECK(esp_event_handler_instance_register(event_base, event_id, event_handler, event_handler_arg, context));
 }

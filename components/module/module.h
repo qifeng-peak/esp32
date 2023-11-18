@@ -24,6 +24,7 @@ extern "C" {
 #include "app.h"
 #include "font.h"
 #include "sntp.h"
+#include "command_line.h"
 
 typedef struct {
     module_wifi_t wifi;
@@ -33,6 +34,7 @@ typedef struct {
     module_app_t app;
     module_font_t font;
     module_sntp_t sntp;
+    module_command_t command;
 } module_t;
 
 int module_init(void);
