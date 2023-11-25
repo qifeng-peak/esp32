@@ -162,6 +162,14 @@ void st7789_flush(lv_disp_drv_t * drv, const lv_area_t * area, lv_color_t * colo
         offsety1 += 40;
         offsety2 += 40;
     #endif
+#elif (LV_HOR_RES_MAX == 240) && (LV_VER_RES_MAX == 280)
+    #if (CONFIG_LV_DISPLAY_ORIENTATION_PORTRAIT)
+        offsetx1 += 20;
+        offsetx2 += 20;
+    #elif (CONFIG_LV_DISPLAY_ORIENTATION_PORTRAIT_INVERTED)
+        offsety1 += 20;
+        offsety2 += 20;
+    #endif
 #endif
 
     /*Column addresses*/
