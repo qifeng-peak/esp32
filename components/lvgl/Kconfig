@@ -70,9 +70,25 @@ menu "LVGL configuration"
         config LV_MEM_CUSTOM
             bool "If true use custom malloc/free, otherwise use the built-in `lv_mem_alloc()` and `lv_mem_free()`"
 
+        config LV_MEM_ADR
+            int "Instead of an address give a memory allocator that will be called to get a memory pool for LVGL. E.g. my_malloc"
+            range 0 1
+            default 0
+            depends on !LV_MEM_CUSTOM
+
+        config LV_MEM_POOL_INCLUDE
+            bool "If true use poll default config poll include"
+            default y
+            depends on !LV_MEM_CUSTOM
+
+        config LV_MEM_POOL_ALLOC
+            bool "If true use poll default config poll calloc function"
+            default y
+            depends on !LV_MEM_CUSTOM
+
         config LV_MEM_SIZE_KILOBYTES
-            int "Size of the memory used by `lv_mem_alloc` in kilobytes (>= 2kB)"
-            range 2 128
+            int "Size of the memory used by `lv_mem_alloc` in kilobytes (2kB <= size <= 4096kB) * 1024"
+            range 2 4096
             default 32
             depends on !LV_MEM_CUSTOM
 

@@ -143,14 +143,14 @@
     #if LV_MEM_ADR == 0
         #ifndef LV_MEM_POOL_INCLUDE
             #ifdef CONFIG_LV_MEM_POOL_INCLUDE
-                #define LV_MEM_POOL_INCLUDE CONFIG_LV_MEM_POOL_INCLUDE
+                #define LV_MEM_POOL_INCLUDE "module/mem/mem.h"
             #else
                 #undef LV_MEM_POOL_INCLUDE
             #endif
         #endif
         #ifndef LV_MEM_POOL_ALLOC
             #ifdef CONFIG_LV_MEM_POOL_ALLOC
-                #define LV_MEM_POOL_ALLOC CONFIG_LV_MEM_POOL_ALLOC
+                #define LV_MEM_POOL_ALLOC realize_unit_mem_calloc
             #else
                 #undef LV_MEM_POOL_ALLOC
             #endif

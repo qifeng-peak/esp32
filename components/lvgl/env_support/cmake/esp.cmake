@@ -23,7 +23,7 @@ if(LV_MICROPYTHON)
 else()
   idf_component_register(SRCS ${SOURCES} INCLUDE_DIRS ${LVGL_ROOT_DIR}
                          ${LVGL_ROOT_DIR}/src ${LVGL_ROOT_DIR}/../
-                         REQUIRES esp_freetype)
+                         REQUIRES esp_freetype module)
 
   target_compile_definitions(${COMPONENT_LIB} PUBLIC "-DLV_CONF_INCLUDE_SIMPLE")
 
