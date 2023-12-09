@@ -1,10 +1,17 @@
-file(GLOB_RECURSE SOURCES ./*.c)
+file(GLOB_RECURSE SOURCES ./*.c
+                          gui/*.c
+                          http/*.c
+                          sntp/*.c
+                          wifi/*.c)
 
 idf_component_register(SRCS	${SOURCES}
                     INCLUDE_DIRS .
+                                 gui/
+                                 http/
+                                 sntp/
+                                 wifi/
                     REQUIRES lvgl
                              lvgl_esp32_drivers
-                             lvgl_fonts
                              char_conversion
                              nvs_flash
                              esp_http_server

@@ -17,13 +17,14 @@
 extern "C" {
 #endif
 
-#include "wifi.h"
-#include "gui.h"
-#include "http.h"
-#include "spiffs.h"
+#include "module/wifi/wifi.h"
+#include "module/gui/gui.h"
+#include "module/http/http.h"
+#include "module/spiffs/spiffs.h"
+#include "module/font/font.h"
+#include "module/sntp/sntp.h"
+#include "module/mem/mem.h"
 #include "app.h"
-#include "font.h"
-#include "sntp.h"
 #include "command_line.h"
 
 typedef struct {
@@ -35,6 +36,7 @@ typedef struct {
     module_font_t font;
     module_sntp_t sntp;
     module_command_t command;
+    module_mem_t mem;
 } module_t;
 
 int module_init(void);

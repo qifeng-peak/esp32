@@ -2,22 +2,12 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-08 10:29:41
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-18 11:55:40
- * @FilePath: \esp32\components\module\http.c
+ * @LastEditTime: 2023-11-25 18:37:46
+ * @FilePath: \esp32\components\module\http\http.c
  * @Description: HTTP module
  *
  * Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
  */
- /*
-  * @Author: unicorn-get-happy unicorn_boy@163.com
-  * @Date: 2023-11-08 10:29:41
-  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
-  * @LastEditTime: 2023-11-09 20:12:50
-  * @FilePath: \esp32\components\module\http.c
-  * @Description: HTTP module
-  *
-  * Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
-  */
 
 #include <string.h>
 #include "esp_log.h"

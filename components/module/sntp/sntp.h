@@ -21,7 +21,7 @@ extern "C" {
 #include "esp_sntp.h"
 
 #define SNTP_THREAD_STACK (1024 * 5)
-#define SNTP_THREAD_PRIORITY (6)
+#define SNTP_THREAD_PRIORITY (configMAX_PRIORITIES - 8)
 
 typedef struct {
     sntp_sync_time_cb_t callback;
