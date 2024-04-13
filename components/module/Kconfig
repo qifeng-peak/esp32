@@ -1,0 +1,100 @@
+menu "SD SPI Configuration"
+
+    config SD_FORMAT_IF_MOUNT_FAILED
+        bool "Format the card if mount failed"
+        default n
+        help
+            If this config item is set, format_if_mount_failed will be set to true and the card will be formatted if
+            the mount has failed.
+
+    config SD_PIN_MOSI
+        int "MOSI GPIO number"
+        default 12
+
+    config SD_PIN_MISO
+        int "MISO GPIO number"
+        default 14
+
+    config SD_PIN_CLK
+        int "CLK GPIO number"
+        default 13
+
+    config SD_PIN_CS
+        int "CS GPIO number"
+        default 11
+
+endmenu
+
+menu "I2S MEMS MIC Configuration"
+
+    config MIC_I2S_CH
+        int "I2S Channel Number"
+        default 0
+        help
+            Set the I2S channel number.
+
+    config MIC_SAMPLE_RATE
+        int "Audio Sample Rate"
+        default 16000
+        help
+            Set the audio sample rate frequency. Usually 16000 or 44100 Hz.
+
+    config MIC_BIT_SAMPLE
+        int "Audio Bit Sample"
+        default 16
+        help
+            Define the number of bits for each sample. Default 16 bits per sample.
+
+    config MIC_I2S_DATA_GPIO
+        int "I2S Data GPIO"
+        default 21
+        help
+            Set the GPIO number used for transmitting/receiving data from I2S.
+
+    config MIC_I2S_BCK_GPIO
+        int "I2S Clock GPIO"
+        default 47
+        help
+            Set the GPIO number used for the clock line from I2S.
+
+    config MIC_I2S_WS_GPIO
+        int "I2S WS GPIO"
+        default 48
+        help
+            Set the GPIO number ws from I2S.
+
+endmenu
+
+menu "I2S SPEAKER Configuration"
+
+    config SPEAKER_I2S_CH
+        int "I2S Channel Number"
+        default 1
+        help
+            Set the I2S channel number.
+
+    config SPEAKER_SAMPLE_RATE
+        int "Audio Sample Rate"
+        default 44100
+        help
+            Set the audio sample rate frequency. Usually 16000 or 44100 Hz.
+
+    config SPEAKER_I2S_BCK_GPIO
+        int "I2S Clock GPIO"
+        default 41
+        help
+            Set the GPIO number used for the clock line from I2S.
+
+    config SPEAKER_I2S_WS_GPIO
+        int "I2S LRC GPIO"
+        default 42
+        help
+            Set the GPIO number ws from I2S.
+
+    config SPEAKER_I2S_DATA_GPIO
+        int "I2S Data GPIO"
+        default 40
+        help
+            Set the GPIO number used for transmitting/receiving data from I2S.
+
+endmenu

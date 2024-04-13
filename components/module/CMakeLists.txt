@@ -10,6 +10,9 @@ idf_component_register(SRCS	${SOURCES}
                                  http/
                                  sntp/
                                  wifi/
+                                 sdspi/
+                                 recode/
+                                 audio/
                     REQUIRES lvgl
                              lvgl_esp32_drivers
                              char_conversion
@@ -18,4 +21,6 @@ idf_component_register(SRCS	${SOURCES}
                              esp_http_client
                              spiffs
                              command_line
-                             app)
+                             app
+                             engine
+                             esp_freetype)
