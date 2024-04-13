@@ -16,16 +16,14 @@
 extern "C" {
 #endif
 
-#define SPIFFS_PATH "/spiffs_image"
+#define SPIFFS_PATH ""
 
 typedef int (*spiffs_init_t)(void);
 typedef int (*spiffs_deinit_t)(void);
-typedef void(*spiffs_test_t)(void);
 
 typedef struct {
     spiffs_init_t init;
     spiffs_deinit_t deinit;
-    spiffs_test_t test;
 } module_spiffs_t;
 
 module_spiffs_t *module_spiffs_handle(void);
