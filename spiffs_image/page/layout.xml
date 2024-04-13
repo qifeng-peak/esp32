@@ -1,0 +1,3 @@
+<div class="container">
+    <label class="title">{{hello}}</label>
+</div>

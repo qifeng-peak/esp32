@@ -2,7 +2,7 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-27 20:14:06
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-12-17 18:09:30
+ * @LastEditTime: 2023-12-30 11:25:33
  * @FilePath: \esp32\components\app\time_page\time_page.c
  * @Description: 首屏展示
  *
@@ -43,18 +43,22 @@ static int _page_init(void)
     lv_style_set_border_width(&cont_style, 0);
     lv_style_set_radius(&cont_style, 0);
 
-    // 主容器
+    module_t *module = module_get_handle();
+
+    module->gui.lock();
     _page_cont.main_cont = lv_obj_create(lv_scr_act());
     lv_obj_set_size(_page_cont.main_cont, lv_disp_get_hor_res(NULL), lv_disp_get_ver_res(NULL));
     lv_obj_set_align(_page_cont.main_cont, LV_ALIGN_CENTER);
     lv_obj_add_style(_page_cont.main_cont, &cont_style, 0);
     lv_obj_add_event_cb(_page_cont.main_cont, _event_cb, LV_EVENT_CLICKED, NULL);
+    module->gui.unlock();
 
+    module->gui.lock();
     lv_obj_t *img = lv_img_create(_page_cont.main_cont);
     lv_img_set_src(img, "F:/week/Monday.png");
     lv_obj_set_size(img, 240, 240);
-    // lv_obj_set_style_img_opa(img, LV_OPA_80, 0);
     lv_obj_add_style(img, &cont_style, 0);
+    module->gui.unlock();
 
     return 0;
 }

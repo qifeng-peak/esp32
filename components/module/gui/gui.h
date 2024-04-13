@@ -16,13 +16,13 @@
 extern "C" {
 #endif
 
-#define GUI_THREAD_STACK (1024 * 4)
+#define GUI_THREAD_STACK (1024 * 5)
 #define GUI_THREAD_PRIORITY (configMAX_PRIORITIES - 6)
 #define LV_TICK_PERIOD_MS 5
 
 typedef void (*gui_init_t)(void);
-typedef void (*gui_lock_t)(void);
-typedef void (*gui_unlock_t)(void);
+typedef int (*gui_lock_t)(void);
+typedef int (*gui_unlock_t)(void);
 
 typedef struct {
     gui_init_t init;

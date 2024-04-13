@@ -1,14 +1,15 @@
 /*
  * @Author: unicorn-get-happy unicorn_boy@163.com
- * @Date: 2023-11-05 22:09:36
+ * @Date: 2023-11-24 23:04:00
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-25 13:36:52
+ * @LastEditTime: 2024-01-03 17:10:43
  * @FilePath: \esp32\components\module\gui\gui.c
  * @Description: lvgl-module
  *
  * Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
  */
 
+#include "sdkconfig.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/semphr.h"
@@ -25,7 +26,10 @@
 
 #include "app.h"
 #include "module/font/font.h"
+#include "engine.h"
 #include "gui.h"
+
+#define USE_JS_ENGINE_RUN_APP 0     // 是否使用js引擎运行app
 
 static const char *TAG = "module gui";
 static SemaphoreHandle_t _gui_semaphore = NULL;
@@ -48,8 +52,10 @@ static void _module_gui_task(void *pvParameter)
 
     /* Initialize draw buffer */
     static lv_disp_draw_buf_t draw_buf_dsc_2;
-    lv_color_t *buf_2_1 = heap_caps_malloc(DISP_BUF_SIZE * 2, MALLOC_CAP_DMA);
-    lv_color_t *buf_2_2 = heap_caps_malloc(DISP_BUF_SIZE * 2, MALLOC_CAP_DMA);
+    lv_color_t *buf_2_1 = heap_caps_malloc(DISP_BUF_SIZE * sizeof(lv_color_t), MALLOC_CAP_DMA);
+    assert(buf_2_1);
+    lv_color_t *buf_2_2 = heap_caps_malloc(DISP_BUF_SIZE * sizeof(lv_color_t), MALLOC_CAP_DMA);
+    assert(buf_2_2);
     lv_disp_draw_buf_init(&draw_buf_dsc_2, buf_2_1, buf_2_2, DISP_BUF_SIZE);
 
     static lv_disp_drv_t disp_drv;
@@ -80,10 +86,22 @@ static void _module_gui_task(void *pvParameter)
 
     /* Create the app application */
     module_font_t *font = module_font_handle();
-    font->init();
+    font->init(FONT_TIME);
+    vTaskDelay(pdMS_TO_TICKS(10));
+    font->init(FONT_MAIN);
+    vTaskDelay(pdMS_TO_TICKS(10));
+    font->init(FONT_ICON);
+    vTaskDelay(pdMS_TO_TICKS(10));
 
+#if USE_JS_ENGINE_RUN_APP
+    /* Initialize engine */
+    engine_t *engine = engine_get_handle();
+    engine->init();
+#else
+    /* nomal lvgl app */
     module_app_t *app = module_app_handle();
     app->init();
+#endif
 
     while (1) {
         vTaskDelay(pdMS_TO_TICKS(10));
@@ -102,17 +120,17 @@ static void _module_gui_task(void *pvParameter)
 static void _module_gui_init(void)
 {
     ESP_LOGW(TAG, "gui init...");
-    xTaskCreatePinnedToCore(_module_gui_task, TAG, GUI_THREAD_STACK, NULL, GUI_THREAD_PRIORITY, NULL, 1);
+    xTaskCreate(_module_gui_task, TAG, GUI_THREAD_STACK, NULL, GUI_THREAD_PRIORITY, NULL);
 }
 
-static void _module_gui_lock(void)
+static int _module_gui_lock(void)
 {
-    xSemaphoreTake(_gui_semaphore, portMAX_DELAY);
+    return xSemaphoreTake(_gui_semaphore, portMAX_DELAY);
 }
 
-static void _module_gui_unlock(void)
+static int _module_gui_unlock(void)
 {
-    xSemaphoreGive(_gui_semaphore);
+    return xSemaphoreGive(_gui_semaphore);
 }
 
 static module_gui_t _module_gui = {

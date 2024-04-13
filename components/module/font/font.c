@@ -1,18 +1,19 @@
 ﻿/*
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-11 10:43:29
- * @LastEditors: songqifeng songqifeng@gurobot.com
- * @LastEditTime: 2023-11-27 20:23:02
+ * @LastEditors: unicorn-get-happy unicorn_boy@163.com
+ * @LastEditTime: 2024-03-04 17:46:11
  * @FilePath: \esp32\components\module\font\font.c
  * @Description: Lvgl Font
  *
  * Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
  */
 
+#include <stdio.h>
+#include <sys/stat.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
-#include "esp_heap_caps.h"
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE
 #include "lvgl.h"
@@ -22,6 +23,7 @@
 
 #include "font.h"
 #include "module/spiffs/spiffs.h"
+#include "module/mem/mem.h"
 
 static const char *TAG = "module font";
 
@@ -95,41 +97,62 @@ static lv_ft_info_t *_font_time = NULL;
 static void _load_font_task(void *pvParameter)
 {
     (void)pvParameter;
+    struct stat st;
+    FILE *fp = NULL;
 
-    _font_main = heap_caps_malloc(sizeof(lv_ft_info_t), MALLOC_CAP_DEFAULT);
-    _font_time = heap_caps_malloc(sizeof(lv_ft_info_t), MALLOC_CAP_DEFAULT);
+    // mem也需要申请内存,申请文件大小的内存, mem_size也需要写
+    _font_main = realize_unit_mem_malloc(sizeof(lv_ft_info_t));
+    _font_time = realize_unit_mem_malloc(sizeof(lv_ft_info_t));
     if (_font_main == NULL || _font_time == NULL) {
         ESP_LOGE(TAG, "load freetype font malloc fail size(%d)", sizeof(lv_ft_info_t));
         goto exit;
     }
 
+    // font main
+    stat(SPIFFS_PATH FONT_FREETYPE_MAIN_PATH, &st);
+
     _font_main->name = SPIFFS_PATH FONT_FREETYPE_MAIN_PATH;
     _font_main->weight = 19;
     _font_main->style = FT_FONT_STYLE_NORMAL;
-    _font_main->mem = NULL;
+    _font_main->mem = realize_unit_mem_malloc(st.st_size + 1);
+    _font_main->mem_size = st.st_size;
+
+    fp = fopen(SPIFFS_PATH FONT_FREETYPE_MAIN_PATH, "r");
+    fread(_font_main->mem, 1, st.st_size, fp);
+    fclose(fp);
+
     if (!lv_ft_font_init(_font_main)) {
         ESP_LOGE(TAG, "freetype %s create failed.", _font_main->name);
         goto exit;
     }
 
+    // font time
+    stat(SPIFFS_PATH FONT_FREETYPE_TIME_PATH, &st);
+
     _font_time->name = SPIFFS_PATH FONT_FREETYPE_TIME_PATH;
     _font_time->weight = 50;
     _font_time->style = FT_FONT_STYLE_NORMAL;
-    _font_time->mem = NULL;
+    _font_time->mem = realize_unit_mem_malloc(st.st_size + 1);
+    _font_time->mem_size = st.st_size;
+
+    fp = fopen(SPIFFS_PATH FONT_FREETYPE_TIME_PATH, "r");
+    fread(_font_time->mem, 1, st.st_size, fp);
+    fclose(fp);
+
     if (!lv_ft_font_init(_font_time)) {
         ESP_LOGE(TAG, "freetype %s create failed.", _font_time->name);
         goto exit;
     }
-    ESP_LOGW(TAG, "freetype load font succ %p,%p", _font_main->font, _font_time->font);
+    ESP_LOGW(TAG, "freetype load font succ %p,%p", _font_time->font, _font_time->font);
 
 exit:
     vTaskDelete(NULL);
 }
 
-static int _freetype_font_init(void)
+static int _freetype_font_init(module_font_type_t type)
 {
     ESP_LOGW(TAG, "freetype font init..");
-    xTaskCreatePinnedToCore(_load_font_task, TAG, FONT_THREAD_STACK, NULL, FONT_THREAD_PRIORITY, NULL, 1);
+    xTaskCreate(_load_font_task, TAG, FONT_THREAD_STACK, NULL, FONT_THREAD_PRIORITY, NULL);
 
     return 0;
 }
@@ -137,12 +160,12 @@ static int _freetype_font_init(void)
 static int _freetype_font_deinit(void)
 {
     if (_font_main != NULL) {
-        heap_caps_free(_font_main);
+        realize_unit_mem_free(_font_main);
         ESP_LOGI(TAG, "freetype free font_main succ.");
     }
 
     if (_font_time != NULL) {
-        heap_caps_free(_font_time);
+        realize_unit_mem_free(_font_time);
         ESP_LOGI(TAG, "freetype free font_time succ.");
     }
 
@@ -154,13 +177,13 @@ static void *_freetype_font_get(module_font_type_t type)
     lv_font_t *font = NULL;
 
     switch (type) {
-        case MAIN_FONT:
+        case FONT_MAIN:
             if (_font_main != NULL) {
                 font = _font_main->font;
             }
             break;
 
-        case TIME_FONT:
+        case FONT_TIME:
             if (_font_time != NULL) {
                 font = _font_time->font;
             }
@@ -178,29 +201,50 @@ static lv_font_t *_font_main = NULL;
 static lv_font_t *_font_time = NULL;
 static lv_font_t *_font_icon = NULL;
 
-static int _font_init(void)
+static int _font_init(module_font_type_t type)
 {
-    ESP_LOGW(TAG, "font init..");
+    switch (type) {
+        case FONT_MAIN:
+            if (_font_main != NULL)
+                break;
 
-    _font_main = lv_font_load("F:/font_main.bin");
-    if (_font_main == NULL) {
-        ESP_LOGE(TAG, "load font_main fail.");
-    } else {
-        ESP_LOGW(TAG, "load font_main succ.");
-    }
+            ESP_LOGD(TAG, "font main init..");
+            _font_main = lv_font_load("F:/font_main.bin");
+            if (_font_main == NULL) {
+                ESP_LOGE(TAG, "load font_main fail.");
+            } else {
+                ESP_LOGW(TAG, "load font_main succ.");
+            }
+            break;
 
-    _font_time = lv_font_load("F:/font_time.bin");
-    if (_font_time == NULL) {
-        ESP_LOGE(TAG, "load font_time fail.");
-    } else {
-        ESP_LOGW(TAG, "load font_time succ.");
-    }
+        case FONT_TIME:
+            if (_font_time != NULL)
+                break;
 
-    _font_icon = lv_font_load("F:/font_icon.bin");
-    if (_font_icon == NULL) {
-        ESP_LOGE(TAG, "load font_icon fail.");
-    } else {
-        ESP_LOGW(TAG, "load font_icon succ.");
+            ESP_LOGD(TAG, "font time init..");
+            _font_time = lv_font_load("F:/font_time.bin");
+            if (_font_time == NULL) {
+                ESP_LOGE(TAG, "load font_time fail.");
+            } else {
+                ESP_LOGW(TAG, "load font_time succ.");
+            }
+            break;
+
+        case FONT_ICON:
+            if (_font_icon != NULL)
+                break;
+
+            ESP_LOGD(TAG, "font icon init..");
+            _font_icon = lv_font_load("F:/font_icon.bin");
+            if (_font_icon == NULL) {
+                ESP_LOGE(TAG, "load font_icon fail.");
+            } else {
+                ESP_LOGW(TAG, "load font_icon succ.");
+            }
+            break;
+
+        default:
+            break;
     }
 
     return 0;
@@ -249,20 +293,20 @@ static void *_font_get(module_font_type_t type)
 
     return (void *)font;
 }
+#endif
 
 static void _font_decode_symbol(char *symbol, unsigned long symbol_unicode)
 {
     enc_unicode_to_utf8_one(symbol_unicode, symbol, 6);
     symbol[3] = 0;
 }
-#endif
 
 static module_font_t _font = {
 #if CONFIG_LV_USE_FREETYPE
     .init = _freetype_font_init,
     .deinit = _freetype_font_deinit,
     .get = _freetype_font_get,
-    .decode = NULL
+    .decode = _font_decode_symbol
 #else
     .init = _font_init,
     .deinit = _font_deinit,

@@ -21,6 +21,8 @@ static const char *TAG = "app handle";
 static TaskHandle_t _app_task_handle = NULL;
 static module_t *_module = NULL;
 
+// 先不初始化wifi, 让js上层去初始化
+#if 0
 static void _time_sync_notification_cb(struct timeval *tv)
 {
     ESP_LOGW(TAG, "Notification of a time synchronization event");
@@ -68,9 +70,20 @@ static void _module_app_task(void *pvParameter)
 
     vTaskDelete(_app_task_handle);
 }
+#else
+static void _module_app_task(void *pvParameter)
+{
+    (void)pvParameter;
+
+    _module = module_get_handle();
+    _module->app.time.init();
+
+    vTaskDelete(_app_task_handle);
+}
+#endif
 
 void app_handle_init(void)
 {
     ESP_LOGW(TAG, "app handle init.");
-    xTaskCreatePinnedToCore(_module_app_task, TAG, APP_THREAD_STACK, NULL, APP_THREAD_PRIORITY, &_app_task_handle, 1);
+    xTaskCreate(_module_app_task, TAG, APP_THREAD_STACK, NULL, APP_THREAD_PRIORITY, &_app_task_handle);
 }

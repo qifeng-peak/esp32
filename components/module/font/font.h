@@ -9,8 +9,8 @@
  * @Copyright (c) 2023 by unicorn_boy@163.com, All Rights Reserved.
  */
 
-#ifndef __LVGL_FONTS_H__
-#define __LVGL_FONTS_H__
+#ifndef __MODULE_FONTS_H__
+#define __MODULE_FONTS_H__
 
 #ifdef __cplusplus
 extern "C" {
@@ -19,7 +19,7 @@ extern "C" {
 #if CONFIG_LV_USE_FREETYPE
 #define FONT_THREAD_STACK (1024 * 5)
 #define FONT_THREAD_PRIORITY (configMAX_PRIORITIES - 5)
-#define FONT_FREETYPE_MAIN_PATH "/Regular.ttf"
+#define FONT_FREETYPE_MAIN_PATH "/notosans.ttf"
 #define FONT_FREETYPE_TIME_PATH "/digifaw.ttf"
 #endif
 
@@ -29,7 +29,7 @@ typedef enum {
     FONT_ICON
 } module_font_type_t;
 
-typedef int (*font_init_t)(void);
+typedef int (*font_init_t)(module_font_type_t type);
 typedef int (*font_deinit_t)(void);
 typedef void *(*font_get_t)(module_font_type_t type);
 typedef void(*font_decode_symbol_t)(char *symbol, unsigned long symbol_unicode);
@@ -47,4 +47,4 @@ module_font_t *module_font_handle(void);
 }
 #endif
 
-#endif /* __LVGL_FONTS_H__ */
+#endif /* __MODULE_FONTS_H__ */
