@@ -1,8 +1,8 @@
 /*
- * @Author: songqifeng songqifeng@gurobot.com
+ * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-17 16:47:07
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-18 15:29:47
+ * @LastEditTime: 2023-11-22 21:00:10
  * @FilePath: \esp32\components\command_line\command_line.c
  * @Description: console 命令行
  *
@@ -23,8 +23,11 @@
 #include "cmd_wifi.h"
 #include "cmd_nvs.h"
 
+#if CONFIG_CONSOLE_STORE_HISTORY
+#include "module/spiffs/spiffs.h"
+#endif // CONFIG_STORE_HISTORY
+
 #include "command_line.h"
-#include "spiffs.h"
 
 static const char *TAG = "command line";
 #define PROMPT_STR CONFIG_IDF_TARGET
@@ -47,7 +50,6 @@ static void _command_init(void)
      */
     repl_config.prompt = PROMPT_STR ">";
     repl_config.max_cmdline_length = CONFIG_CONSOLE_MAX_COMMAND_LINE_LENGTH;
-    repl_config.task_priority = (tskIDLE_PRIORITY + 4);
 
 #if CONFIG_CONSOLE_STORE_HISTORY
     repl_config.history_save_path = HISTORY_PATH;
