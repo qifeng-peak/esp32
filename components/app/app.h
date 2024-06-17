@@ -29,7 +29,7 @@ typedef struct {
     module_page_t time;
     module_page_t weather;
     module_page_t wifi;
-    module_page_t mem;
+    module_page_t mp3;
     module_page_t setting;
 } module_app_t;
 

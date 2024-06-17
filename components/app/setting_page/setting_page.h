@@ -21,7 +21,8 @@ extern "C" {
 typedef enum {
     SETTING_UPDATA_BACK,
     SETTING_UPDATA_SCREEN,
-    SETTING_UPDATA_ABOUT
+    SETTING_UPDATA_ABOUT,
+    SETTING_UPDATA_MEM
 } setting_page_type_t;
 
 module_page_t *setting_page_handle(void);

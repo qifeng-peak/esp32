@@ -2,7 +2,7 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-09 21:20:38
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-12-17 18:16:38
+ * @LastEditTime: 2024-04-19 21:02:51
  * @FilePath: \esp32\components\app\app_handle.c
  * @Description: APP - aplication
  *
@@ -85,5 +85,5 @@ static void _module_app_task(void *pvParameter)
 void app_handle_init(void)
 {
     ESP_LOGW(TAG, "app handle init.");
-    xTaskCreate(_module_app_task, TAG, APP_THREAD_STACK, NULL, APP_THREAD_PRIORITY, &_app_task_handle);
+    xTaskCreatePinnedToCore(_module_app_task, TAG, APP_THREAD_STACK, NULL, APP_THREAD_PRIORITY, &_app_task_handle, 0);
 }

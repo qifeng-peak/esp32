@@ -2,7 +2,7 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-24 23:04:00
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-12-17 18:07:05
+ * @LastEditTime: 2024-04-14 15:30:46
  * @FilePath: \esp32\components\app\home_page\home_page.c
  * @Description: 首页
  * 
@@ -29,7 +29,7 @@ static home_page_tab_cont_t _tab_cont = {
     .tab_names = { "Tab 1", "Tab 2" },
     .type = {
         { HOME_UPDATA_WEATHER, HOME_UPDATA_WIFI },
-        { HOME_UPDATA_MEM, HOME_UPDATA_SETTING }
+        { HOME_UPDATA_MP3, HOME_UPDATA_SETTING }
     }
 };
 
@@ -61,9 +61,9 @@ static void _click_cont_cb(lv_event_t *e)
             module->app.weather.init();
             break;
 
-        case HOME_UPDATA_MEM:
+        case HOME_UPDATA_MP3:
             module->app.home.deinit();
-            module->app.mem.init();
+            module->app.mp3.init();
             break;
 
         case HOME_UPDATA_SETTING:
@@ -180,17 +180,17 @@ static int _page_init(void)
                     lv_obj_add_style(label, &label_style, 0);
                     break;
 
-                case HOME_UPDATA_MEM:
+                case HOME_UPDATA_MP3:
                     lv_obj_set_flex_flow(_page_cont.cont->tab_cont[i][j], LV_FLEX_FLOW_ROW);
                     lv_obj_set_flex_align(_page_cont.cont->tab_cont[i][j], LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
                     lv_obj_set_style_pad_column(_page_cont.cont->tab_cont[i][j], 30, 0);
 
                     lv_obj_t *img1 = lv_img_create(_page_cont.cont->tab_cont[i][j]);
-                    lv_img_set_src(img1, "F:/mem.png");
+                    lv_img_set_src(img1, "F:/mp3.png");
                     lv_obj_set_size(img1, 64, 64);
 
                     label = lv_label_create(_page_cont.cont->tab_cont[i][j]);
-                    lv_label_set_text(label, "Mem");
+                    lv_label_set_text(label, "Mp3");
                     lv_obj_add_style(label, &label_style, 0);
                     break;
 

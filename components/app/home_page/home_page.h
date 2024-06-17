@@ -21,7 +21,7 @@ extern "C" {
 typedef enum {
     HOME_UPDATA_WEATHER,
     HOME_UPDATA_WIFI,
-    HOME_UPDATA_MEM,
+    HOME_UPDATA_MP3,
     HOME_UPDATA_SETTING
 } home_page_type_t;
 

@@ -11,6 +11,7 @@
 
 #include "module.h"
 #include "screen_page.h"
+#include "mem_page.h"
 #include "setting_page.h"
 
 typedef struct {
@@ -29,7 +30,8 @@ static setting_page_cont_t _page_cont;
 static setting_list_t _content_list[] = {
     { 0, "< setting", SETTING_UPDATA_BACK },
     { 58895, "screen setting", SETTING_UPDATA_SCREEN },
-    { 58933, "about info", SETTING_UPDATA_ABOUT }
+    { 58933, "about info", SETTING_UPDATA_ABOUT },
+    { 58895, "mem info", SETTING_UPDATA_MEM }
 };
 
 static void _click_event_cb(lv_event_t *e)
@@ -48,6 +50,14 @@ static void _click_event_cb(lv_event_t *e)
         case SETTING_UPDATA_SCREEN:
             module->app.setting.deinit();
             screen_page_handle()->init();
+            break;
+
+        case SETTING_UPDATA_ABOUT:
+            break;
+
+        case SETTING_UPDATA_MEM:
+            module->app.setting.deinit();
+            mem_page_handle()->init();
             break;
 
         default:

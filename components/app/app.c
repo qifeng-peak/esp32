@@ -18,23 +18,15 @@
 #include "weather_page.h"
 #include "home_page.h"
 #include "wifi_page.h"
-#include "mem_page.h"
+#include "mp3_page.h"
 #include "time_page.h"
 #include "setting_page.h"
 
-static int _app_init(void);
-static int _app_deinit(void);
-
 static const char *TAG = "module app";
-static module_app_t _app = {
-    .init = _app_init,
-    .deinit = _app_deinit
-};
 
 static int _app_init(void)
 {
     ESP_LOGW(TAG, "app init...");
-
     app_handle_init();
     return 0;
 }
@@ -45,12 +37,17 @@ static int _app_deinit(void)
     return 0;
 }
 
+static module_app_t _app = {
+    .init = _app_init,
+    .deinit = _app_deinit
+};
+
 module_app_t *module_app_handle(void)
 {
     memcpy(&_app.home, home_page_handle(), sizeof(module_page_t));
     memcpy(&_app.weather, weather_page_handle(), sizeof(module_page_t));
     memcpy(&_app.wifi, wifi_page_handle(), sizeof(module_page_t));
-    memcpy(&_app.mem, mem_page_handle(), sizeof(module_page_t));
+    memcpy(&_app.mp3, mp3_page_handle(), sizeof(module_page_t));
     memcpy(&_app.time, time_page_handle(), sizeof(module_page_t));
     memcpy(&_app.setting, setting_page_handle(), sizeof(module_page_t));
     return &_app;
