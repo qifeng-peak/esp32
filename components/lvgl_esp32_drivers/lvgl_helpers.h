@@ -34,15 +34,26 @@ extern "C" {
  * color format being used, for RGB565 each pixel needs 2 bytes.
  * When using the mono theme, the display pixels can be represented in one bit,
  * so the buffer size can be divided by 8, e.g. see SSD1306 display size. */
+
+#ifndef LV_HOR_RES_MAX
+#if defined (CONFIG_LV_DISP_HOR_RES_MAX)
+    #define LV_HOR_RES_MAX CONFIG_LV_DISP_HOR_RES_MAX
+#else
+    #define LV_HOR_RES_MAX (240)
+#endif
+#endif
+
+#ifndef LV_VER_RES_MAX
+#if defined (CONFIG_LV_DISP_VER_RES_MAX)
+    #define LV_VER_RES_MAX CONFIG_LV_DISP_VER_RES_MAX
+#else
+    #define LV_VER_RES_MAX (240)
+#endif
+#endif
+
 #if defined (CONFIG_CUSTOM_DISPLAY_BUFFER_SIZE)
 #define DISP_BUF_SIZE   CONFIG_CUSTOM_DISPLAY_BUFFER_BYTES
 #else
-#ifndef LV_HOR_RES_MAX
-#define LV_HOR_RES_MAX CONFIG_LV_DISP_HOR_RES_MAX
-#endif
-#ifndef LV_VER_RES_MAX
-#define LV_VER_RES_MAX CONFIG_LV_DISP_VER_RES_MAX
-#endif
 #if defined (CONFIG_LV_TFT_DISPLAY_CONTROLLER_ST7789)
 #define DISP_BUF_SIZE  (LV_HOR_RES_MAX * 40)
 #elif defined CONFIG_LV_TFT_DISPLAY_CONTROLLER_ST7735S

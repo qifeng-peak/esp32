@@ -43,9 +43,10 @@ static esp_err_t cst816t_read_pos(uint8_t *touch_points_num, uint16_t *x, uint16
     uint8_t data[4];
 
     cst816t_get_touch_points_num(touch_points_num);
-    if (0 == *touch_points_num) {
+    if (0 == *touch_points_num || *x > LV_VER_RES_MAX || *y > LV_HOR_RES_MAX) {
         *x = 0;
         *y = 0;
+
         return 1;
     } else {
         cst816t_read_len(0x03, data, 4);
@@ -54,7 +55,6 @@ static esp_err_t cst816t_read_pos(uint8_t *touch_points_num, uint16_t *x, uint16
         *y = ((data[2] & 0x0f) << 8) | data[3];
     }
 
-    ESP_LOGI(TAG, "X=%d Y=%d", *x, *y);
     return ESP_OK;
 }
 
