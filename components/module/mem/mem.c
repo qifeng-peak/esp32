@@ -2,7 +2,7 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-08 10:29:41
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-25 18:37:46
+ * @LastEditTime: 2024-04-21 13:44:36
  * @FilePath: \esp32\components\module\mem\mem.c
  * @Description: mem module
  *
@@ -14,12 +14,12 @@
 
 static void *_mem_malloc(size_t size)
 {
-    return heap_caps_malloc(size, MALLOC_CAP_DEFAULT);
+    return heap_caps_malloc(size, MALLOC_CAP_SPIRAM);
 }
 
 static void *_mem_calloc(size_t nmemb, size_t size)
 {
-    return heap_caps_calloc(nmemb, size, MALLOC_CAP_DEFAULT);
+    return heap_caps_calloc(nmemb, size, MALLOC_CAP_SPIRAM);
 }
 
 static void _mem_free(void *p)

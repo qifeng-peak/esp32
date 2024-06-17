@@ -104,7 +104,7 @@ static void _module_sntp_task(void *pvParameter)
 static void _sntp_init(module_sntp_config_t *config)
 {
     ESP_LOGI(TAG, "sntp init create task.");
-    xTaskCreate(_module_sntp_task, TAG, SNTP_THREAD_STACK, (void *)config, SNTP_THREAD_PRIORITY, NULL);
+    xTaskCreatePinnedToCore(_module_sntp_task, TAG, SNTP_THREAD_STACK, (void *)config, SNTP_THREAD_PRIORITY, NULL, 0);
 }
 
 static module_sntp_t _sntp = {

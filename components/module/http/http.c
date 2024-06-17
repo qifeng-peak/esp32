@@ -2,7 +2,7 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2023-11-08 10:29:41
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2023-11-25 18:37:46
+ * @LastEditTime: 2024-04-19 21:49:47
  * @FilePath: \esp32\components\module\http\http.c
  * @Description: HTTP module
  *
@@ -11,8 +11,6 @@
 
 #include <string.h>
 #include "esp_log.h"
-
-#include "char_conversion.h"
 #include "http.h"
 
 static const char *TAG = "module http";

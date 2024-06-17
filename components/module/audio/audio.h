@@ -16,12 +16,14 @@
 extern "C" {
 #endif
 
+#include "audio_wapper.h"
+
 #define AUDIO_THREAD_STACK (1024 * 5)
 #define AUDIO_THREAD_PRIORITY (configMAX_PRIORITIES - 5)
 
 typedef int (*audio_init_t)(void);
 typedef int (*audio_deinit_t)(void);
-typedef int (*audio_play_t)(char *name);
+typedef int (*audio_play_t)(const char *url);
 
 typedef struct {
     audio_init_t init;

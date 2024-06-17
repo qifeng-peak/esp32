@@ -16,17 +16,17 @@
 extern "C" {
 #endif
 
-#define SDSPI_PATH ""
+#define SDSPI_PATH "/sdcard"
 
-    typedef int (*sdspi_init_t)(void);
-    typedef int (*sdspi_deinit_t)(void);
+typedef int (*sdspi_init_t)(void);
+typedef int (*sdspi_deinit_t)(void);
 
-    typedef struct {
-        sdspi_init_t init;
-        sdspi_deinit_t deinit;
-    } module_sdspi_t;
+typedef struct {
+    sdspi_init_t init;
+    sdspi_deinit_t deinit;
+} module_sdspi_t;
 
-    module_sdspi_t *module_sdspi_handle(void);
+module_sdspi_t *module_sdspi_handle(void);
 
 #ifdef __cplusplus
 }

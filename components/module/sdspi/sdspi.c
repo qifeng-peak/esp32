@@ -2,7 +2,7 @@
  * @Author: unicorn-get-happy unicorn_boy@163.com
  * @Date: 2024-04-11 10:04:08
  * @LastEditors: unicorn-get-happy unicorn_boy@163.com
- * @LastEditTime: 2024-04-12 23:04:44
+ * @LastEditTime: 2024-04-14 21:10:35
  * @FilePath: \esp32\components\module\sdspi\sdspi.c
  * @Description: sd卡
  *
@@ -46,6 +46,9 @@ static int _sdspi_init(void)
     // production applications.
     ESP_LOGI(TAG, "Using SPI peripheral");
 
+    // 设置SD的SPI模式，避免与屏幕冲突
+    _host.slot = SPI3_HOST;
+
     spi_bus_config_t bus_cfg = {
         .mosi_io_num = CONFIG_SD_PIN_MOSI,
         .miso_io_num = CONFIG_SD_PIN_MISO,
@@ -72,10 +75,10 @@ static int _sdspi_init(void)
     if (ret != ESP_OK) {
         if (ret == ESP_FAIL) {
             ESP_LOGE(TAG, "Failed to mount filesystem. "
-                "If you want the card to be formatted, set the CONFIG_SD_FORMAT_IF_MOUNT_FAILED menuconfig option.");
+                     "If you want the card to be formatted, set the CONFIG_SD_FORMAT_IF_MOUNT_FAILED menuconfig option.");
         } else {
             ESP_LOGE(TAG, "Failed to initialize the card (%s). "
-                "Make sure SD card lines have pull-up resistors in place.", esp_err_to_name(ret));
+                     "Make sure SD card lines have pull-up resistors in place.", esp_err_to_name(ret));
         }
         return -1;
     }

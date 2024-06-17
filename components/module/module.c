@@ -21,6 +21,7 @@ int module_init(void)
     _module_handle = (module_t *)realize_unit_mem_malloc(sizeof(module_t));
     assert(_module_handle);
 
+    memcpy(&_module_handle->nvs, module_nvs_handle(), sizeof(module_nvs_t));
     memcpy(&_module_handle->wifi, module_wifi_handle(), sizeof(module_wifi_t));
     memcpy(&_module_handle->gui, module_gui_handle(), sizeof(module_gui_t));
     memcpy(&_module_handle->http, module_http_handle(), sizeof(module_http_t));
@@ -33,6 +34,7 @@ int module_init(void)
     memcpy(&_module_handle->sdspi, module_sdspi_handle(), sizeof(module_sdspi_t));
     memcpy(&_module_handle->recode, module_recode_handle(), sizeof(module_recode_t));
     memcpy(&_module_handle->audio, module_audio_handle(), sizeof(module_audio_t));
+    memcpy(&_module_handle->websocket, module_websocket_handle(), sizeof(module_websocket_t));
     return 0;
 }
 

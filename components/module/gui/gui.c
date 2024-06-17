@@ -86,13 +86,8 @@ static void _module_gui_task(void *pvParameter)
 
     /* Create the app application */
     module_font_t *font = module_font_handle();
-    font->init(FONT_TIME);
-    vTaskDelay(pdMS_TO_TICKS(10));
-    font->init(FONT_MAIN);
-    vTaskDelay(pdMS_TO_TICKS(10));
-    font->init(FONT_ICON);
-    vTaskDelay(pdMS_TO_TICKS(10));
-
+    font->init();
+    
 #if USE_JS_ENGINE_RUN_APP
     /* Initialize engine */
     engine_t *engine = engine_get_handle();
@@ -120,7 +115,7 @@ static void _module_gui_task(void *pvParameter)
 static void _module_gui_init(void)
 {
     ESP_LOGW(TAG, "gui init...");
-    xTaskCreate(_module_gui_task, TAG, GUI_THREAD_STACK, NULL, GUI_THREAD_PRIORITY, NULL);
+    xTaskCreatePinnedToCore(_module_gui_task, TAG, GUI_THREAD_STACK, NULL, GUI_THREAD_PRIORITY, NULL, 1);
 }
 
 static int _module_gui_lock(void)

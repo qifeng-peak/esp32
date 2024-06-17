@@ -16,23 +16,20 @@
 extern "C" {
 #endif
 
-#if CONFIG_LV_USE_FREETYPE
 #define FONT_THREAD_STACK (1024 * 5)
 #define FONT_THREAD_PRIORITY (configMAX_PRIORITIES - 5)
-#define FONT_FREETYPE_MAIN_PATH "/notosans.ttf"
-#define FONT_FREETYPE_TIME_PATH "/digifaw.ttf"
-#endif
 
 typedef enum {
     FONT_MAIN,
     FONT_TIME,
-    FONT_ICON
+    FONT_ICON,
+    FONT_ALL
 } module_font_type_t;
 
-typedef int (*font_init_t)(module_font_type_t type);
+typedef int (*font_init_t)(void);
 typedef int (*font_deinit_t)(void);
 typedef void *(*font_get_t)(module_font_type_t type);
-typedef void(*font_decode_symbol_t)(char *symbol, unsigned long symbol_unicode);
+typedef void (*font_decode_symbol_t)(char *symbol, unsigned long symbol_unicode);
 
 typedef struct {
     font_init_t init;

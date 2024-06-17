@@ -25,15 +25,15 @@
 
 static const char *TAG = "module recode";
 
-static int _recode_init(void)
+static int _recode_init(uint32_t sample_rate, i2s_bits_per_sample_t bits_per_sample)
 {
     ESP_LOGW(TAG, "recode init");
 
     // Set the I2S configuration for the microphone (INMP441)
     i2s_config_t i2sIn_config = {
         .mode = I2S_MODE_MASTER | I2S_MODE_RX,
-        .sample_rate = CONFIG_MIC_SAMPLE_RATE,
-        .bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT,
+        .sample_rate = sample_rate,
+        .bits_per_sample = bits_per_sample,
         .channel_format = I2S_CHANNEL_FMT_ONLY_LEFT,
         .communication_format = I2S_COMM_FORMAT_STAND_I2S | I2S_COMM_FORMAT_STAND_MSB,
         .intr_alloc_flags = ESP_INTR_FLAG_LEVEL1,
@@ -53,16 +53,23 @@ static int _recode_init(void)
     // Install I2S driver for the microphone
     ESP_ERROR_CHECK(i2s_driver_install(CONFIG_MIC_I2S_CH, &i2sIn_config, 0, NULL));
     ESP_ERROR_CHECK(i2s_set_pin(CONFIG_MIC_I2S_CH, &pinIn_config));
-    ESP_ERROR_CHECK(i2s_set_clk(CONFIG_MIC_I2S_CH, CONFIG_MIC_SAMPLE_RATE, I2S_BITS_PER_SAMPLE_16BIT, I2S_CHANNEL_MONO));
+    ESP_ERROR_CHECK(i2s_set_clk(CONFIG_MIC_I2S_CH, sample_rate, bits_per_sample, I2S_CHANNEL_MONO));
+    ESP_ERROR_CHECK(i2s_zero_dma_buffer(CONFIG_MIC_I2S_CH));
 
     return 0;
 }
 
-static int _recode_deinit(void)
+// digital to analog：麦克风输入为digital code(binary)， 需要将编码转换成相应的电压值才能播放
+static void _recode_i2s_adc_data_scale(uint8_t *output, uint8_t *input, uint32_t len)
 {
-    ESP_ERROR_CHECK(i2s_driver_uninstall(CONFIG_MIC_I2S_CH));
-    ESP_LOGW(TAG, "recode deinit");
-    return 0;
+    uint32_t j = 0;
+    uint32_t dac_value = 0;
+    // 一个采样点是2byte，每2个byte
+    for (int i = 0; i < len; i += 2) {
+        dac_value = ((((uint16_t)(input[i + 1] & 0xf) << 8) | ((input[i + 0]))));
+        output[j++] = 0;
+        output[j++] = dac_value * 256 / 4096;
+    }
 }
 
 static int _recode_start(module_recode_config_t *config)
@@ -75,17 +82,23 @@ static int _recode_start(module_recode_config_t *config)
     int flash_wr_size = 0;
     size_t bytes_read = 0;
     uint32_t wav_size = BYTE_RATE * config->time;
-    int32_t *i2s_readraw_buff = (int32_t *)realize_unit_mem_malloc(I2S_SAMPLE_SIZE);
+    uint8_t *i2s_write_buff = NULL;
+    char *i2s_read_buff = NULL;
 
-    // First check if file exists before creating a new file.
-    struct stat st;
-    if (stat(config->path, &st) == 0) {
-        // Delete it if it exists
-        unlink(config->path);
+    i2s_read_buff = (char *)realize_unit_mem_malloc(I2S_SAMPLE_SIZE);
+    if (i2s_read_buff == NULL) {
+        ESP_LOGE(TAG, "Failed to malloc read buff.");
+        goto exit;
+    }
+
+    i2s_write_buff = (uint8_t *)realize_unit_mem_malloc(I2S_SAMPLE_SIZE);
+    if (i2s_write_buff == NULL) {
+        ESP_LOGE(TAG, "Failed to malloc write buff.");
+        goto exit;
     }
 
     // Create new WAV file
-    fp = fopen(config->path, "a");
+    fp = fopen(config->path, "w");
     if (fp == NULL) {
         ESP_LOGE(TAG, "Failed to open file for writing");
         goto exit;
@@ -95,35 +108,42 @@ static int _recode_start(module_recode_config_t *config)
 
     // Write the header to the WAV file
     fwrite(&wav_header, 1, sizeof(wav_header_t), fp);
-
     ESP_LOGW(TAG, "wav_size : %d", wav_size);
+
+    _recode_init(config->rate, config->bits);
+    vTaskDelay(pdMS_TO_TICKS(100));
 
     // Start recording
     while (flash_wr_size < wav_size) {
-        i2s_read(CONFIG_MIC_I2S_CH, (char *)i2s_readraw_buff, I2S_SAMPLE_SIZE, &bytes_read, portMAX_DELAY);
-        fwrite(i2s_readraw_buff, 1, bytes_read, fp);
+        i2s_read(CONFIG_MIC_I2S_CH, (void *)i2s_read_buff, I2S_SAMPLE_SIZE, &bytes_read, portMAX_DELAY);
+        _recode_i2s_adc_data_scale(i2s_write_buff, (uint8_t *)i2s_read_buff, I2S_SAMPLE_SIZE);
+        fwrite(i2s_read_buff, 1, bytes_read, fp);
         flash_wr_size += bytes_read;
     }
 
     ret = 0;
-    fclose(fp);
+
+    i2s_zero_dma_buffer(CONFIG_MIC_I2S_CH);
+    ESP_ERROR_CHECK(i2s_driver_uninstall(CONFIG_MIC_I2S_CH));
 
 exit:
     ESP_LOGI(TAG, "Recording done!");
-    realize_unit_mem_free(i2s_readraw_buff);
-    i2s_stop(CONFIG_MIC_I2S_CH);
+
+    if (NULL != fp)             fclose(fp);
+    if (NULL != i2s_read_buff)  realize_unit_mem_free(i2s_read_buff);
+    if (NULL != i2s_write_buff) realize_unit_mem_free(i2s_write_buff);
+
     return ret;
 }
 
 static int _recode_stop(void)
 {
-    i2s_stop(CONFIG_MIC_I2S_CH);
+    ESP_ERROR_CHECK(i2s_driver_uninstall(CONFIG_MIC_I2S_CH));
+    ESP_LOGW(TAG, "recode deinit");
     return 0;
 }
 
 static module_recode_t _recode = {
-    .init = _recode_init,
-    .deinit = _recode_deinit,
     .start = _recode_start,
     .stop = _recode_stop
 };

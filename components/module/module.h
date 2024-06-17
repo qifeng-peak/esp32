@@ -27,10 +27,13 @@ extern "C" {
 #include "module/sdspi/sdspi.h"
 #include "module/recode/recode.h"
 #include "module/audio/audio.h"
+#include "module/nvs/module_nvs.h"
+#include "module/websocket/module_websocket.h"
 #include "app.h"
 #include "command_line.h"
 
 typedef struct {
+    module_nvs_t nvs;
     module_wifi_t wifi;
     module_gui_t gui;
     module_http_t http;
@@ -43,6 +46,7 @@ typedef struct {
     module_sdspi_t sdspi;
     module_recode_t recode;
     module_audio_t audio;
+    module_websocket_t websocket;
 } module_t;
 
 int module_init(void);
